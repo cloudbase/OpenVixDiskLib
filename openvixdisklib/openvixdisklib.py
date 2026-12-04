@@ -65,9 +65,6 @@ def _nfc_compression(flags: int) -> int:
     raise NotImplementedError(f"NBD compression open flag 0x{alg:x} is not supported")
 
 
-VIX_SUPPORTED_COMPATIBILITY_MODES = ["8.0"]
-
-
 def get_buffer(size: int):
     """Return a ctypes buffer of ``size`` bytes, as the VDDK wrapper did."""
     return ctypes.create_string_buffer(size)
@@ -144,31 +141,17 @@ class VixDiskLibHandle:
 
         Args:
             config_path: Ignored. VDDK used this for logging plugins.
-            vixdisklib_compatibility_version: Optional ``major.minor`` string
-                such as ``8.0``. Must be in
-                ``VIX_SUPPORTED_COMPATIBILITY_MODES``.
+            vixdisklib_compatibility_version: Ignored. Accepted for VDDK
+                drop-in parity. OpenVixDiskLib has no ``InitEx``; VIM API
+                negotiation happens at connect time via ``nfc_auth``.
         """
         del config_path
-        target_versions = VIX_SUPPORTED_COMPATIBILITY_MODES
-        if vixdisklib_compatibility_version:
-            if (
-                vixdisklib_compatibility_version
-                not in VIX_SUPPORTED_COMPATIBILITY_MODES
-            ):
-                raise ValueError(
-                    "Unsupported vixDiskLib compatibility version '%s'. "
-                    "Supported versions: %s"
-                    % (
-                        vixdisklib_compatibility_version,
-                        VIX_SUPPORTED_COMPATIBILITY_MODES,
-                    )
-                )
-            target_versions = [vixdisklib_compatibility_version]
-        LOG.debug("vixDiskLib versions targeted: %s", target_versions)
-        version_used = target_versions[-1]
-        LOG.info(
-            "Successfully initialized vixDiskLib with target version '%s'", version_used
-        )
+        if vixdisklib_compatibility_version is not None:
+            LOG.debug(
+                "Ignoring vixDiskLib compatibility version '%s'; "
+                "OpenVixDiskLib does not use InitEx compatibility modes",
+                vixdisklib_compatibility_version,
+            )
 
     @classmethod
     def get_vix_disklib_name(cls) -> str:
