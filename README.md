@@ -17,8 +17,9 @@ from VDDK 8 NBD traffic; see `docs/`.
 
 ## Status
 
-Supported and tested on **vCenter 8 / ESXi 8** (lab: 8.0.1). The
-VixDiskLib compatibility mode is `8.0` only. VIM login requests
+Supported and tested on **vCenter 8 / ESXi 8** (lab: 8.0.1). There is
+no VixDiskLib `InitEx` compatibility mode; `vixdisklib_compatibility_version`
+is accepted for VDDK drop-in parity and ignored. VIM login requests
 pyVmomi's vim25 **8.x** versions, so a newer host such as vSphere 9 stays
 on 8.x SOAP instead of 9.x types. Hosts that do not advertise 8.x, such as
 vCenter / ESXi 7, fall back to vim25 **7.x**.
